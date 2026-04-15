@@ -1,0 +1,33 @@
+# Flutter/Dart
+*.lock
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+android/.gradle/
+android/app/build/
+ios/Pods/
+ios/.symlinks/
+*.iml
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Android
+*.apk
+*.aab
+*.keystore
+
+# Firebase
+google-services.json
+
+# OS
+.DS_Store
+Thumbs.db
