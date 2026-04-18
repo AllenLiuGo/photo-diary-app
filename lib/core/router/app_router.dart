@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/auth/domain/auth_state.dart';
-import '../features/auth/presentation/auth_pages.dart';
-import '../features/diary/presentation/home_page.dart';
-import '../features/diary/presentation/diary_editor_page.dart';
-import '../features/photos/presentation/photo_gallery_page.dart';
+import '../../features/auth/domain/auth_state.dart';
+import '../../features/auth/presentation/auth_pages.dart';
+import '../../features/diary/presentation/home_page.dart';
+import '../../features/diary/presentation/diary_editor_page.dart';
+import '../../features/photos/presentation/photo_gallery_page.dart';
+import '../../features/share/presentation/discover_page.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authProvider);
@@ -15,7 +16,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     redirect: (context, state) {
       final isLoggedIn = authState.status == AuthStatus.authenticated;
-      final isAuthRoute = state.matchedLocation == '/login' || state.matchedLocation == '/signup';
+      final isAuthRoute =
+          state.matchedLocation == '/login' || state.matchedLocation == '/signup';
 
       if (!isLoggedIn && !isAuthRoute) return '/login';
       if (isLoggedIn && isAuthRoute) return '/';
@@ -33,10 +35,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, state, child) => MainShell(child: child),
         routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, state) => const HomePage(),
-          ),
+          GoRoute(path: '/',       builder: (context, state) => const HomePage()),
           GoRoute(
             path: '/editor',
             builder: (context, state) {
@@ -44,10 +43,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               return DiaryEditorPage(entry: entry);
             },
           ),
-          GoRoute(
-            path: '/photos',
-            builder: (context, state) => const PhotoGalleryPage(),
-          ),
+          GoRoute(path: '/photos', builder: (context, state) => const PhotoGalleryPage()),
+          GoRoute(path: '/discover', builder: (context, state) => const DiscoverPage()),
         ],
       ),
     ],
@@ -69,37 +66,37 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: widget.child,
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) {
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex,
+        onDestinationSelected: (index) {
           setState(() => _currentIndex = index);
           switch (index) {
-            case 0:
-              context.go('/');
-              break;
-            case 1:
-              context.go('/editor');
-              break;
-            case 2:
-              context.go('/photos');
-              break;
+            case 0: context.go('/');       break;
+            case 1: context.go('/editor'); break;
+            case 2: context.go('/photos'); break;
+            case 3: context.go('/discover'); break;
           }
         },
-        items: const [
-          BottomNavigationBarItem(
+        destinations: const [
+          NavigationDestination(
             icon: Icon(Icons.book_outlined),
-            activeIcon: Icon(Icons.book),
+            selectedIcon: Icon(Icons.book),
             label: '日记',
           ),
-          BottomNavigationBarItem(
+          NavigationDestination(
             icon: Icon(Icons.edit_note_outlined),
-            activeIcon: Icon(Icons.edit_note),
+            selectedIcon: Icon(Icons.edit_note),
             label: '写日记',
           ),
-          BottomNavigationBarItem(
+          NavigationDestination(
             icon: Icon(Icons.photo_library_outlined),
-            activeIcon: Icon(Icons.photo_library),
+            selectedIcon: Icon(Icons.photo_library),
             label: '相册',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.explore_outlined),
+            selectedIcon: Icon(Icons.explore),
+            label: '发现',
           ),
         ],
       ),

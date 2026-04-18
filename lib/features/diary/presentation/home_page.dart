@@ -134,7 +134,7 @@ class _DiaryCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    DateFormat('EEEE', locale: 'zh_CN').format(entry.date),
+                    DateFormat('EEEE', 'zh_CN').format(entry.date),
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
                   ),
                   const Spacer(),

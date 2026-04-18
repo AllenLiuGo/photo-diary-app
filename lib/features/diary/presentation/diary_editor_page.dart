@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import '../domain/diary_state.dart';
+import '../../share/presentation/widgets/share_sheet.dart';
 
 class DiaryEditorPage extends ConsumerStatefulWidget {
   final Map<String, dynamic>? entry;
@@ -78,6 +79,32 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
     }
   }
 
+  void _showShareSheet(BuildContext context) {
+    if (_titleController.text.trim().isEmpty || _contentController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('请先保存日记再分享'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => ShareSheet(
+        diaryId: _existingEntry?.id ?? '',
+        title: _titleController.text.trim(),
+        content: _contentController.text.trim(),
+        date: _selectedDate,
+        imageUrls: _imageUrls,
+        tags: _tags,
+        mood: _selectedMood,
+      ),
+    );
+  }
+
   void _save() {
     if (_titleController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -133,6 +160,11 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
             onPressed: _save,
             icon: const Icon(Icons.check, size: 20),
             label: const Text('保存'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.share_rounded),
+            tooltip: '发布分享',
+            onPressed: () => _showShareSheet(context),
           ),
         ],
       ),
